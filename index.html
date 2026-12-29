@@ -183,7 +183,7 @@ dialog::backdrop{background:#0009}dialog h2{margin-bottom:16px}.act{margin-top:2
   <label>Funkcja<select id="p-role"><option value="prezes">Prezes zarządu</option><option value="prokurent">Prokurent</option></select></label>
   <label>Brutto miesięcznie, zł<input id="p-gross" inputmode="decimal"></label>
   <label>Kwota zmniejszająca z PIT-2<select id="p-pit2"><option value="0">Brak PIT-2</option><option value="1">Cała (1/12)</option><option value="2">Połowa (1/24)</option><option value="3">Jedna trzecia (1/36)</option></select></label>
-  <label class="wide">Sposób rozliczenia<select id="p-mode"><option value="std">Zdrowotna 9% i zaliczka PIT-4</option><option value="inne">Inne źródła: bez składki i bez zaliczki (tylko PIT-11)</option></select></label>
+  <label class="wide">Sposób rozliczenia<select id="p-mode"><option value="std">Zdrowotna 9% i zaliczka PIT-4</option><option value="zdr">Tylko zdrowotna 9%, PIT rozlicza sam</option><option value="inne">Bez składki i bez zaliczki (tylko PIT-11)</option></select></label>
   <label>Wypłaty od<input id="p-from" type="month"></label><label>Wypłaty do (puste = nadal)<input id="p-to" type="month"></label>
   <label class="chk wide"><input id="p-r32" type="checkbox">Wniosek o pobieranie zaliczki 32%</label></div>
   <p class="err" id="fP-e" role="alert"></p><div class="row act"><button class="pri">Zapisz</button><button type="button" data-x>Anuluj</button></div></form></dialog>
@@ -213,7 +213,7 @@ function costOf(c,exempt){ // VAT należny, naliczony i koszt CIT z jednego doku
 function payOf(p,gross,hpOver,c){
   if(p.mode==='inne'||gross<=0)return{gross,hp:0,pit:0,net:gross};
   const hp=hpOver??Math.round(gross*c.hp/100),base=Math.max(0,zl(gross-c.kup)),red=+p.pit2?c.red/p.pit2:0;
-  const pit=Math.max(0,zl(base*(p.r32?32:c.pit)/100-red));
+  const pit=p.mode==='zdr'?0:Math.max(0,zl(base*(p.r32?32:c.pit)/100-red));
   return{gross,hp,pit,net:gross-hp-pit}}
 function engine(S,upto){
   const o=S.start||{},a=mi(o.start||'2027-01'),b=Math.max(a,mi(upto)),R={};
@@ -327,7 +327,7 @@ function drawTax(r,y,st){
   const W=[],sm=S.sales.filter(x=>x.vm===cur),cm=S.costs.filter(x=>x.vm===cur);
   const ue=sm.some(x=>x.rate==='wdt'||x.rate==='npue')||cm.some(x=>x.kind==='wnt');
   if(ue)W.push(['VAT-UE','W tym miesiącu są transakcje unijne. Do '+dPl(due(cur,25))+' złóż też informację VAT-UE.']);
-  if(r.pay.some(x=>x.p.role==='prokurent'&&x.p.mode!=='inne'&&x.gross>0))W.push(['Prokurent','Organy podatkowe często zaliczają wynagrodzenie prokurenta z powołania do „innych źródeł”. Wtedy spółka nie pobiera zaliczki PIT ani składki zdrowotnej, tylko wystawia PIT-11. Sprawdź to z księgową; sposób zmienisz przy tej osobie.']);
+  if(r.pay.some(x=>x.p.role==='prokurent'&&x.p.mode!=='inne'&&x.gross>0))W.push(['Prokurent','Jeśli jego wynagrodzenie to przychód z „innych źródeł” i sam rozlicza PIT, to według wyjaśnień ZUS składka zdrowotna może się nie należeć. Zapytaj księgową; sposób zmienisz przy tej osobie.']);
   if(r.pay.some(x=>x.p.mode!=='inne'&&x.gross>0&&x.gross<110000&&!(S.pay[x.p.id+'_'+cur]?.hp!=null)))W.push(['Niskie wynagrodzenie','Przy małych kwotach składkę zdrowotną czasem obniża się do hipotetycznej zaliczki PIT. Sprawdź kwotę i w razie potrzeby wpisz ją ręcznie w wypłacie.']);
   if(+c.cit===9&&c.lim&&r.rev>c.lim*.85)W.push(['Limit CIT 9%',r.rev>c.lim?'Przychody przekroczyły '+zf(c.lim)+'. Stawka 9% już nie przysługuje: zmień ją w ustawieniach.':'Przychody to '+Math.round(r.rev/c.lim*100)+'% limitu '+zf(c.lim)+'.']);
   if(+c.cit===9&&!c.lim&&!none)W.push(['Limit CIT 9%','Nie ustawiono limitu przychodów na '+y+'. To 2 mln euro po kursie NBP z pierwszego dnia roboczego roku; wpisz go w ustawieniach.']);
@@ -367,7 +367,7 @@ const defDate=()=>today().startsWith(cur)?today():cur+'-'+String(new Date(+cur.s
 function open(col,id){ed={col,id};const x=id&&(S[col]||[]).find(x=>x.id===id);const set=(p,o)=>{for(const k in o)$(p+k).value=o[k]};
   if(col==='sales'){$('fS-h').textContent=x?'Zmień fakturę sprzedaży':'Nowa faktura sprzedaży';const d=x||{date:defDate(),no:'',who:'',rate:yearCfg(S,+cur.slice(0,4)).vat==='Z'?'zw':'23'};set('s-',{date:d.date,no:d.no,who:d.who,net:inp(x?.net),rate:d.rate,vat:inp(x?.vat),vm:x?.vm||d.date.slice(0,7),cm:x?.cm||d.date.slice(0,7)});auto=!x;$('fS-e').textContent=''}
   if(col==='costs'){$('fC-h').textContent=x?'Zmień koszt':'Nowy koszt';const d=x||{date:defDate(),no:'',who:'',rate:'23',kind:'zwykly',ded:100,kup:100};set('c-',{date:d.date,no:d.no,who:d.who,net:inp(x?.net),rate:d.rate,vat:inp(x?.vat),kind:d.kind,ded:d.ded,kup:d.kup,vm:x?.vm||d.date.slice(0,7),cm:x?.cm||d.date.slice(0,7)});auto=!x;$('c-hint').textContent=KINDS[d.kind]?.[3]||'';$('fC-e').textContent=''}
-  if(col==='people'){$('fP-h').textContent=x?'Zmień osobę':'Nowa osoba';const d=x||{name:'',role:S.people.some(p=>p.role==='prezes')?'prokurent':'prezes',pit2:0,mode:'std',from:S.start.start||cur,to:''};set('p-',{name:d.name,role:d.role,gross:inp(x?.gross),pit2:d.pit2,mode:d.mode,from:d.from,to:d.to||''});$('p-r32').checked=!!d.r32;$('fP-e').textContent=''}
+  if(col==='people'){$('fP-h').textContent=x?'Zmień osobę':'Nowa osoba';const d=x||{name:'',role:S.people.some(p=>p.role==='prezes')?'prokurent':'prezes',pit2:0,mode:S.people.some(p=>p.role==='prezes')?'zdr':'std',from:S.start.start||cur,to:''};set('p-',{name:d.name,role:d.role,gross:inp(x?.gross),pit2:d.pit2,mode:d.mode,from:d.from,to:d.to||''});$('p-r32').checked=!!d.r32;$('fP-e').textContent=''}
   if(col==='w'){const p=S.people.find(p=>p.id===id),w=S.pay[id+'_'+cur];ed.m=cur;$('fW-h').textContent=p.name+', '+mName(cur);$('w-gross').value=inp(w?w.gross:p.gross);$('w-hp').value=inp(w?.hp);$('w-reset').hidden=!w;$('fW-e').textContent=''}
   $(D[col]).showModal()}
 function shut(){if(ed)$(D[ed.col]).close();ed=null}
@@ -376,6 +376,7 @@ const vatCalc=p=>{if(!auto)return;const n=gr($(p+'net').value),r=+$(p+'rate').va
 for(const p of['s-','c-']){$(p+'net').oninput=()=>vatCalc(p);$(p+'rate').onchange=()=>{auto=true;vatCalc(p)};$(p+'vat').oninput=()=>auto=false;
   $(p+'date').onchange=()=>{const m=$(p+'date').value.slice(0,7);if(m)$(p+'vm').value=$(p+'cm').value=m}}
 $('c-kind').onchange=()=>{const k=KINDS[$('c-kind').value];$('c-ded').value=k[1];$('c-kup').value=k[2];$('c-hint').textContent=k[3];$('c-rate').value=k[4]?'0':$('c-rate').value==='0'?'23':$('c-rate').value;auto=true;vatCalc('c-')};
+$('p-role').onchange=()=>{$('p-mode').value=$('p-role').value==='prokurent'?'zdr':'std'};
 const isM=m=>/^\d{4}-\d\d$/.test(m);
 async function save(form,col,build){const er=$(form+'-e'),b=$(form).querySelector('.pri');er.textContent='';const x=build();if(typeof x==='string'){er.textContent=x;return}
   b.disabled=true;try{const id=ed.id||uid();await put(col,id,x);if(col!=='people'&&x.vm!==cur&&x.cm!==cur)cur=x.vm;shut();render()}catch(e){er.textContent='Nie zapisano: '+(e?.message||'błąd zapisu')}finally{b.disabled=false}}
