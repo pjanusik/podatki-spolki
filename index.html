@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Podatki spółki</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Libre+Caslon+Text&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1416);--ink:light-dark(#14161a,#eaf0f0);--mut:light-dark(#555d63,#a3b0b2);--rule:light-dark(#d5dadc,#2b373a);--teal:light-dark(#0b5d63,#6cc7cd);--field:light-dark(#0b5d63,#0f3f43);--soft:light-dark(#eef4f4,#152124);--warn:light-dark(#8a4b00,#f0b968);--bad:light-dark(#a3201d,#ff9d94)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.1;margin:0}
+h2{font-size:26px}
+.wrap{max-width:1240px;margin:auto;padding-inline:max(5vw,16px)}
+button,input,select{font:inherit;color:inherit;min-height:44px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);padding:8px 12px}
+button{cursor:pointer;font-weight:500}button.pri{background:var(--field);border-color:var(--field);color:#fff}
+button.link{border:0;background:none;color:var(--teal);padding:8px 6px}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+input[type=checkbox]{min-height:0;width:22px;height:22px;accent-color:var(--teal);flex:none;margin:0}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
+th{text-align:left;font-weight:500;color:var(--mut);font-size:14px}th,td{padding:10px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+.n{text-align:right;white-space:nowrap}.mut{color:var(--mut);font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.sp{justify-content:space-between}
+@media(max-width:640px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0 3px 8.5em;text-align:left;white-space:normal}.stack td::before{content:attr(data-l);float:left;width:8em;margin-left:-8.5em;color:var(--mut);font-size:14px}.stack td:empty{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="out">
+<style>
+body.out>:not(#login){display:none!important}body:not(.out)>#login{display:none}
+#login{max-width:400px;margin:12vh auto 0;padding:0 20px}#login h1{font-size:36px;margin-bottom:24px}
+#login label{display:block;margin-bottom:16px;color:var(--mut);font-size:14px}#login input{display:block;width:100%;margin-top:4px;color:var(--ink);font-size:16px}
+#acc{border-top:1px solid var(--rule);padding-block:14px 30px}
+</style>
+<div id="login"><h1>Podatki spółki</h1><form id="lgF" novalidate>
+<label>E-mail<input id="lgE" type="email" autocomplete="username"></label>
+<label>Hasło<input id="lgP" type="password" autocomplete="current-password"></label>
+<div class="row"><button class="pri">Zaloguj się</button></div>
+<p id="lgM" role="status"></p></form></div>
+<style>
+header{padding-block:18px 0}header h1{font-size:24px}
+nav{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--rule);margin-top:10px}
+nav a{flex:none;padding:11px 12px;color:var(--mut);text-decoration:none;font-weight:500;border-bottom:3px solid transparent}
+nav a[aria-current]{color:var(--ink);border-color:var(--teal)}
+#note{background:var(--soft);padding:12px 0}
+main{padding-block:26px 70px}
+</style>
+<header class="wrap">
+  <div class="row sp"><h1>Podatki spółki</h1>
+    <div class="row" role="group" aria-label="Miesiąc rozliczenia"><button id="prev" aria-label="Poprzedni miesiąc">←</button><input id="month" type="month" aria-label="Miesiąc"><button id="next" aria-label="Następny miesiąc">→</button></div></div>
+  <nav aria-label="Sekcje"><a href="#podatki">Do zapłaty</a><a href="#sprzedaz">Sprzedaż</a><a href="#koszty">Koszty</a><a href="#wynagrodzenia">Wynagrodzenia</a><a href="#ustawienia">Ustawienia</a></nav>
+</header>
+<div id="note" role="status"><div class="wrap row sp"><span id="noteT">Wczytuję dane…</span><button id="demoOff" hidden>Zakończ przykład</button></div></div>
+
+<main>
+<style>
+.hero{background:var(--field);color:#fff;margin-top:-26px;padding-block:34px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:36px;align-items:center}
+.hero .big{font-size:clamp(40px,6.4vw,76px);margin:8px 0;white-space:nowrap}.hero p{margin:0}
+.pay{list-style:none;margin:0;padding:0}
+.pay li{display:grid;grid-template-columns:28px 5.4em minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid #ffffff45}
+.pay li:last-child{border-bottom:1px solid #ffffff45}
+.pay b{font-weight:600;font-variant-numeric:tabular-nums;font-size:18px;white-space:nowrap}.pay small{display:block;font-size:14px;color:#d6eaeb}
+.pay input{accent-color:#fff}.pay .done b{text-decoration:line-through}.pay .late time{color:#ffd9a0;font-weight:600}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:34px 44px;margin-top:36px}
+.calc h2{font-size:21px;padding-bottom:10px;border-bottom:2px solid var(--ink)}
+.calc dl{margin:0}.calc dl div{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px solid var(--rule)}
+.calc dd{margin:0;white-space:nowrap;font-variant-numeric:tabular-nums}.calc .sum{font-weight:600}.calc p{margin:10px 0 0}
+#warn{list-style:none;margin:28px 0 0;padding:0}#warn li{padding:12px 0;border-bottom:1px solid var(--rule)}#warn b{color:var(--warn)}
+#year button{display:grid;grid-template-columns:3.2em minmax(0,1fr) 7.5em;gap:12px;align-items:center;width:100%;border:0;border-radius:0;border-bottom:1px solid var(--rule);text-align:left;background:none;font-weight:400;padding:6px 4px}
+#year button[aria-pressed=true]{background:var(--soft);font-weight:600}
+.bar{display:flex;height:20px;gap:1px}.bar i{display:block}
+.k1{background:light-dark(#0b5d63,#2d8f96)}.k2{background:light-dark(#4d9ba0,#6cc7cd)}.k3{background:light-dark(#c98a2b,#e5ad55)}.k4{background:light-dark(#5b6b8c,#93a5cc)}
+.key span{display:inline-flex;gap:6px;align-items:center;margin-right:14px}.key i{width:12px;height:12px}
+@media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr);gap:20px}}
+@media(max-width:460px){.pay li{grid-template-columns:24px minmax(0,1fr) auto}.pay time{grid-column:2;grid-row:2;font-size:14px}.pay li>span{grid-column:2;grid-row:1}.pay b{grid-column:3;grid-row:1}}
+</style>
+<section id="v-podatki">
+  <div class="hero"><div class="wrap">
+    <div><p id="hT">Do zapłaty</p><p class="big" id="hS">0 zł</p><p id="hN"></p></div>
+    <ul class="pay" id="pay"></ul>
+  </div></div>
+  <div class="wrap">
+    <div id="empty" class="row" style="margin-top:26px"><span>Nie ma jeszcze danych. Dodaj pierwszą fakturę albo zobacz działanie na wymyślonych liczbach.</span><button class="pri" id="e1">Dodaj fakturę</button><button id="demoOn">Pokaż przykład</button></div>
+    <ul id="warn"></ul>
+    <div class="two" id="calc"></div>
+    <div style="margin-top:44px"><div class="row sp"><h2 id="yT"></h2><button id="copy">Kopiuj zestawienie</button></div>
+      <p class="mut key"><span><i class="k1"></i>VAT</span><span><i class="k2"></i>CIT</span><span><i class="k3"></i>PIT-4</span><span><i class="k4"></i>ZUS</span></p>
+      <div id="year"></div></div>
+  </div>
+</section>
+
+<section id="v-sprzedaz" class="wrap" hidden>
+  <div class="row sp"><h2 id="sT">Sprzedaż</h2><div class="row"><input id="sq" type="search" placeholder="Szukaj we wszystkich" aria-label="Szukaj sprzedaży"><button class="pri" id="sAdd">Dodaj fakturę</button></div></div>
+  <table class="stack" style="margin-top:16px"><thead><tr><th>Data</th><th>Numer</th><th>Kontrahent</th><th>VAT</th><th class="n">Netto</th><th class="n">VAT zł</th><th class="n">Brutto</th><th></th></tr></thead><tbody id="sB"></tbody></table>
+  <p id="sF"></p>
+</section>
+
+<section id="v-koszty" class="wrap" hidden>
+  <div class="row sp"><h2 id="cT">Koszty</h2><div class="row"><input id="cq" type="search" placeholder="Szukaj we wszystkich" aria-label="Szukaj kosztów"><button class="pri" id="cAdd">Dodaj koszt</button></div></div>
+  <table class="stack" style="margin-top:16px"><thead><tr><th>Data</th><th>Numer</th><th>Dostawca</th><th>Rodzaj</th><th class="n">Netto</th><th class="n">VAT do odl.</th><th class="n">Koszt CIT</th><th></th></tr></thead><tbody id="cB"></tbody></table>
+  <p id="cF"></p>
+</section>
+
+<section id="v-wynagrodzenia" class="wrap" hidden>
+  <div class="row sp"><h2 id="pT">Wynagrodzenia</h2><button class="pri" id="pAdd">Dodaj osobę</button></div>
+  <p class="mut">Stała kwota powtarza się co miesiąc sama. Jeśli w danym miesiącu wypłata jest inna albo jej nie ma, zmień tylko ten miesiąc.</p>
+  <table class="stack"><thead><tr><th>Osoba</th><th class="n">Brutto</th><th class="n">Zdrowotna</th><th class="n">PIT-4</th><th class="n">Na rękę</th><th></th></tr></thead><tbody id="pB"></tbody></table>
+  <p id="pF"></p>
+</section>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px 18px}
+.grid label,.f label{display:block;font-size:14px;color:var(--mut)}.grid input:not([type=checkbox]),.grid select{width:100%;color:var(--ink);font-size:16px;margin-top:4px;display:block}
+label.chk{display:flex!important;gap:10px;align-items:center;color:var(--ink)!important;font-size:15px!important}
+.wide{grid-column:1/-1}fieldset{border:0;border-top:2px solid var(--ink);margin:0 0 30px;padding:14px 0 0}legend{font-size:19px;padding:0 10px 0 0;font-weight:600}
+dialog{border:0;border-radius:6px;padding:24px;width:min(720px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0009}dialog h2{margin-bottom:16px}.act{margin-top:20px}.err{color:var(--bad);margin:12px 0 0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:6px;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 24px);z-index:9}
+#toast button{background:none;border:0;color:inherit;text-decoration:underline}
+</style>
+<section id="v-ustawienia" class="wrap" hidden>
+  <h2 style="margin-bottom:20px">Ustawienia</h2>
+  <form id="fSet" novalidate>
+  <fieldset><legend>Zasady na rok <span id="gY"></span></legend>
+    <p class="mut">Zmieniasz rok, wybierając miesiąc u góry. Kolejny rok przejmuje te zasady, dopóki nie zapiszesz własnych.</p>
+    <div class="grid">
+      <label>Rozliczanie VAT<select id="g-vat"><option value="M">Czynny podatnik, miesięcznie (JPK_V7M)</option><option value="K">Czynny podatnik, kwartalnie (JPK_V7K)</option><option value="Z">Zwolniony z VAT (VAT-8)</option></select></label>
+      <label>Zaliczki CIT<select id="g-citq"><option value="M">Miesięczne</option><option value="K">Kwartalne (mały podatnik)</option></select></label>
+      <label>Stawka CIT<select id="g-cit"><option value="9">9% (mały podatnik)</option><option value="19">19%</option></select></label>
+      <label>Limit przychodów netto dla 9%, zł<input id="g-lim" inputmode="decimal"></label>
+      <label>Strata z lat ubiegłych do odliczenia, zł<input id="g-loss" inputmode="decimal"></label>
+      <label>Składka zdrowotna, %<input id="g-hp" inputmode="decimal"></label>
+      <label>Zaliczka PIT, %<input id="g-pit" inputmode="decimal"></label>
+      <label>Koszty uzyskania, zł/mies.<input id="g-kup" inputmode="decimal"></label>
+      <label>Kwota zmniejszająca (PIT-2), zł/mies.<input id="g-red" inputmode="decimal"></label>
+    </div></fieldset>
+  <fieldset><legend>Stan początkowy</legend>
+    <p class="mut">Jeśli zaczynasz w trakcie roku, wpisz sumy od 1 stycznia do końca miesiąca przed pierwszym miesiącem w aplikacji.</p>
+    <div class="grid">
+      <label>Pierwszy miesiąc w aplikacji<input id="g-start" type="month"></label>
+      <label>Przychody od początku roku, zł<input id="g-orev" inputmode="decimal"></label>
+      <label>Koszty od początku roku (z wynagrodzeniami), zł<input id="g-ocost" inputmode="decimal"></label>
+      <label>Zapłacone zaliczki CIT, zł<input id="g-oadv" inputmode="decimal"></label>
+      <label>Nadwyżka VAT do przeniesienia, zł<input id="g-ovat" inputmode="decimal"></label>
+    </div></fieldset>
+  <div class="row"><button class="pri">Zapisz ustawienia</button><span id="gM" role="status"></span></div>
+  </form>
+  <fieldset style="margin-top:34px"><legend>Dane</legend><p class="mut" id="dlN">Pliki CSV otworzysz w Excelu. Kopia zapasowa zawiera wszystko, co wpisano.</p>
+    <div class="row"><button id="xS">Sprzedaż CSV</button><button id="xC">Koszty CSV</button><button id="xB">Kopia zapasowa</button></div></fieldset>
+  <fieldset><legend>Czego aplikacja nie liczy</legend><p style="max-width:70ch;margin:0">Metody kasowej VAT (miesiąc VAT możesz jednak ustawić ręcznie przy każdym dokumencie), proporcji VAT przy sprzedaży zwolnionej, estońskiego CIT, amortyzacji (wpisz miesięczny odpis jako koszt), podatku od dywidend, ulgi na złe długi i pełnych ksiąg. Nie wysyła też deklaracji. Wynik to wyliczenie do planowania; ostateczne kwoty potwierdza osoba prowadząca księgi spółki.</p></fieldset>
+</section>
+</main>
+<footer id="acc" class="wrap row sp"><span class="mut" id="who"></span><div class="row"><button id="npO">Zmień hasło</button><button id="logout">Wyloguj się</button></div><form id="npF" class="row" style="width:100%" novalidate hidden><label class="mut">Nowe hasło <input id="npP" type="password" autocomplete="new-password"></label><button class="pri">Zapisz hasło</button><span id="npM" role="status"></span></form></footer>
+
+<dialog id="dS"><form id="fS" novalidate><h2 id="fS-h"></h2><div class="grid">
+  <label>Data sprzedaży<input id="s-date" type="date"></label><label>Numer faktury<input id="s-no" autocomplete="off"></label>
+  <label class="wide">Kontrahent<input id="s-who" autocomplete="off" list="whoS"></label>
+  <label>Netto, zł<input id="s-net" inputmode="decimal" autocomplete="off"></label>
+  <label>Stawka<select id="s-rate"><option value="23">23%</option><option value="8">8%</option><option value="5">5%</option><option value="0">0% krajowa lub eksport</option><option value="wdt">0% WDT (towar do UE)</option><option value="npue">Usługa dla firmy z UE (np.)</option><option value="np">Usługa poza UE (np.)</option><option value="zw">Zwolniona (zw.)</option></select></label>
+  <label>VAT, zł<input id="s-vat" inputmode="decimal" autocomplete="off"></label>
+  <label>Miesiąc VAT<input id="s-vm" type="month"></label><label>Miesiąc przychodu CIT<input id="s-cm" type="month"></label></div>
+  <p class="mut">Fakturę z kilkoma stawkami wpisz w kilku pozycjach. Korektę zmniejszającą wpisz z minusem.</p>
+  <p class="err" id="fS-e" role="alert"></p><div class="row act"><button class="pri">Zapisz</button><button type="button" data-x>Anuluj</button></div></form></dialog>
+
+<dialog id="dC"><form id="fC" novalidate><h2 id="fC-h"></h2><div class="grid">
+  <label class="wide">Rodzaj wydatku<select id="c-kind"></select></label>
+  <label>Data<input id="c-date" type="date"></label><label>Numer dokumentu<input id="c-no" autocomplete="off"></label>
+  <label class="wide">Dostawca<input id="c-who" autocomplete="off" list="whoC"></label>
+  <label>Netto, zł<input id="c-net" inputmode="decimal" autocomplete="off"></label>
+  <label>Stawka VAT<select id="c-rate"><option value="23">23%</option><option value="8">8%</option><option value="5">5%</option><option value="0">0% / bez VAT</option></select></label>
+  <label>VAT, zł<input id="c-vat" inputmode="decimal" autocomplete="off"></label>
+  <label>VAT do odliczenia, %<input id="c-ded" inputmode="decimal"></label><label>Koszt podatkowy CIT, %<input id="c-kup" inputmode="decimal"></label>
+  <label>Miesiąc VAT<input id="c-vm" type="month"></label><label>Miesiąc kosztu CIT<input id="c-cm" type="month"></label></div>
+  <p class="mut" id="c-hint"></p>
+  <p class="err" id="fC-e" role="alert"></p><div class="row act"><button class="pri">Zapisz</button><button type="button" data-x>Anuluj</button></div></form></dialog>
+
+<dialog id="dP"><form id="fP" novalidate><h2 id="fP-h"></h2><div class="grid">
+  <label>Imię i nazwisko lub nazwa<input id="p-name" autocomplete="off"></label>
+  <label>Funkcja<select id="p-role"><option value="prezes">Prezes zarządu</option><option value="prokurent">Prokurent</option></select></label>
+  <label>Brutto miesięcznie, zł<input id="p-gross" inputmode="decimal"></label>
+  <label>Kwota zmniejszająca z PIT-2<select id="p-pit2"><option value="0">Brak PIT-2</option><option value="1">Cała (1/12)</option><option value="2">Połowa (1/24)</option><option value="3">Jedna trzecia (1/36)</option></select></label>
+  <label class="wide">Sposób rozliczenia<select id="p-mode"><option value="std">Zdrowotna 9% i zaliczka PIT-4</option><option value="inne">Inne źródła: bez składki i bez zaliczki (tylko PIT-11)</option></select></label>
+  <label>Wypłaty od<input id="p-from" type="month"></label><label>Wypłaty do (puste = nadal)<input id="p-to" type="month"></label>
+  <label class="chk wide"><input id="p-r32" type="checkbox">Wniosek o pobieranie zaliczki 32%</label></div>
+  <p class="err" id="fP-e" role="alert"></p><div class="row act"><button class="pri">Zapisz</button><button type="button" data-x>Anuluj</button></div></form></dialog>
+
+<dialog id="dW"><form id="fW" novalidate><h2 id="fW-h"></h2><div class="grid">
+  <label>Brutto wypłacone w tym miesiącu, zł<input id="w-gross" inputmode="decimal"></label>
+  <label>Składka zdrowotna, zł (puste = wylicz)<input id="w-hp" inputmode="decimal"></label></div>
+  <p class="mut">Wpisz 0, jeśli w tym miesiącu nie było wypłaty.</p>
+  <p class="err" id="fW-e" role="alert"></p><div class="row act"><button class="pri">Zapisz</button><button type="button" id="w-reset">Wróć do stałej kwoty</button><button type="button" data-x>Anuluj</button></div></form></dialog>
+<datalist id="whoS"></datalist><datalist id="whoC"></datalist>
+<div id="toast" role="status" hidden><span id="tT"></span><button id="tU">Cofnij</button></div>
+
+<script src="config.js"></script>
+<script src="baza.js"></script>
+<script id="engine">
+/* Silnik podatkowy. Kwoty w groszach (liczby całkowite), miesiące jako "RRRR-MM". */
+const DEF={vat:'M',citq:'M',cit:9,lim:0,loss:0,hp:9,pit:12,kup:25000,red:30000};
+const LIMITS={2026:843100000}; // 2 mln euro po kursie z 1. dnia roboczego roku; 2027 ogłaszany w styczniu
+const mi=m=>+m.slice(0,4)*12+ +m.slice(5,7)-1, im=i=>Math.floor(i/12)+'-'+String(i%12+1).padStart(2,'0');
+const zl=g=>Math.sign(g)*Math.round(Math.abs(g)/100)*100; // do pełnych złotych
+const REV=k=>k==='wnt'||k==='iu';
+function yearCfg(S,y){let c={...DEF},found=0;for(const k of Object.keys(S.years||{}).map(Number).sort((a,b)=>a-b))if(k<=y){c={...c,...S.years[k]};found=k}
+  if(found!==y){c.loss=0;c.lim=LIMITS[y]||0}return c}
+function costOf(c,exempt){ // VAT należny, naliczony i koszt CIT z jednego dokumentu
+  const ded=exempt?0:c.ded/100,out=REV(c.kind)?c.vat:0,inp=Math.round(c.vat*ded);
+  return{out,inp,cit:Math.round((c.net+c.vat-inp)*c.kup/100)}}
+function payOf(p,gross,hpOver,c){
+  if(p.mode==='inne'||gross<=0)return{gross,hp:0,pit:0,net:gross};
+  const hp=hpOver??Math.round(gross*c.hp/100),base=Math.max(0,zl(gross-c.kup)),red=+p.pit2?c.red/p.pit2:0;
+  const pit=Math.max(0,zl(base*(p.r32?32:c.pit)/100-red));
+  return{gross,hp,pit,net:gross-hp-pit}}
+function engine(S,upto){
+  const o=S.start||{},a=mi(o.start||'2027-01'),b=Math.max(a,mi(upto)),R={};
+  const by=(l,k)=>l.reduce((m,x)=>((m[x[k]]??=[]).push(x),m),{});
+  const sv=by(S.sales,'vm'),sc=by(S.sales,'cm'),cv=by(S.costs,'vm'),cc=by(S.costs,'cm');
+  let carry=o.ovat||0,q={out:0,inp:0},rev=o.orev||0,cost=o.ocost||0,adv=o.oadv||0;
+  for(let i=a;i<=b;i++){
+    const m=im(i),y=Math.floor(i/12),mo=i%12,c=yearCfg(S,y),ex=c.vat==='Z',qe=mo%3===2,r={m,c};
+    if(mo===0&&i>a){rev=cost=adv=0}
+    // VAT
+    let sale=0,rc=0,inp=0;for(const x of sv[m]||[])if(!ex)sale+=x.vat;
+    for(const x of cv[m]||[]){const k=costOf(x,ex);rc+=k.out;inp+=k.inp}
+    r.sale=sale;r.rc=rc;r.inp=inp;r.carryIn=carry;r.vat=0;r.vat8=0;
+    if(ex)r.vat8=Math.max(0,zl(rc));
+    else{q.out+=sale+rc;q.inp+=inp;r.qOut=q.out;r.qInp=q.inp;const res=zl(q.out)-zl(q.inp)-carry;r.res=res;r.vatOpen=c.vat==='K'&&!qe;
+      if(!r.vatOpen){r.vat=Math.max(0,res);carry=Math.max(0,-res);q={out:0,inp:0}}}
+    r.carryOut=carry;
+    // wynagrodzenia
+    r.pay=[];for(const p of S.people)if(p.from<=m&&(!p.to||m<=p.to)){const w=S.pay[p.id+'_'+m];r.pay.push({p,over:!!w,...payOf(p,w?w.gross:p.gross,w?.hp,c)})}
+    r.gross=r.pay.reduce((t,x)=>t+x.gross,0);r.hp=r.pay.reduce((t,x)=>t+x.hp,0);r.pit=r.pay.reduce((t,x)=>t+x.pit,0);
+    // CIT narastająco
+    r.mRev=(sc[m]||[]).reduce((t,x)=>t+x.net,0);r.mCost=(cc[m]||[]).reduce((t,x)=>t+costOf(x,ex).cit,0);
+    rev+=r.mRev;cost+=r.mCost+r.gross;
+    r.rev=rev;r.cost=cost;r.inc=rev-cost;r.loss=Math.min(Math.max(0,r.inc),c.loss);r.base=Math.max(0,zl(r.inc-r.loss));
+    r.tax=zl(r.base*c.cit/100);r.advIn=adv;r.diff=Math.max(0,r.tax-adv);r.citOpen=c.citq==='K'&&!qe;
+    r.cit=!r.citOpen&&r.diff>100000?r.diff:0;adv+=r.cit;
+    r.total=r.vat+r.vat8+r.cit+r.pit+r.hp;R[m]=r}
+  return R}
+function holidays(y){const f=['01-01','01-06','05-01','05-03','08-15','11-01','11-11','12-24','12-25','12-26'].map(d=>y+'-'+d);
+  const A=y%19,B=Math.floor(y/100),C=y%100,D=(19*A+B-(B>>2)-Math.floor((B-Math.floor((B+8)/25)+1)/3)+15)%30,E=(32+2*(B%4)+2*(C>>2)-D-C%4)%7,F=Math.floor((A+11*D+22*E)/451),n=D+E-7*F+114;
+  for(const k of[1,60]){const d=new Date(y,Math.floor(n/31)-1,n%31+1+k);f.push(ds(d))}return f}
+function ds(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function due(m,day){const i=mi(m)+1,d=new Date(Math.floor(i/12),i%12,day);while(d.getDay()%6===0||holidays(d.getFullYear()).includes(ds(d)))d.setDate(d.getDate()+1);return ds(d)}
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const nf=new Intl.NumberFormat('pl-PL',{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:'always'}),n0=new Intl.NumberFormat('pl-PL',{maximumFractionDigits:0,useGrouping:'always'});
+const zf=g=>(g%100?nf.format(g/100):n0.format(g/100))+' zł',z2=g=>nf.format(g/100),inp=g=>g==null?'':(g/100).toFixed(2).replace('.',',').replace(',00','');
+const num=s=>{s=String(s).replace(/[\s\u00a0\u202f]|zł/g,'').replace(',','.');return s===''?null:/^-?\d+(\.\d+)?$/.test(s)?+s:NaN},gr=s=>{const v=num(s);return v==null||isNaN(v)?v:Math.round(v*100)};
+const neg=g=>g?'−'+zf(g):'0 zł';
+const MN=['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
+const mName=m=>MN[+m.slice(5)-1]+' '+m.slice(0,4),dPl=d=>d?d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(0,4):'',today=()=>ds(new Date());
+const KINDS={
+ zwykly:['Zwykły koszt firmowy',100,100,''],
+ auto:['Samochód osobowy, użytek mieszany',50,75,'Odliczasz połowę VAT, a 75% reszty wraz z nieodliczonym VAT jest kosztem.'],
+ gastro:['Gastronomia lub nocleg',0,100,'VAT z usług gastronomicznych i noclegowych nie podlega odliczeniu; jest częścią kosztu.'],
+ repr:['Reprezentacja',100,0,'Nie jest kosztem CIT. VAT odliczasz, o ile to nie gastronomia ani nocleg.'],
+ st:['Zakup środka trwałego (sam VAT)',100,0,'Tu rozliczasz VAT. Do kosztów CIT wpisuj miesięczne odpisy jako osobne pozycje „Amortyzacja”.'],
+ amort:['Amortyzacja',0,100,'Wpisz miesięczny odpis w polu netto.',1],
+ bezvat:['Koszt bez VAT (opłaty, odsetki, ubezpieczenie)',0,100,'',1],
+ wnt:['Zakup towaru z UE (WNT)',100,100,'Spółka sama nalicza VAT. Czynny podatnik zwykle odlicza go w tym samym miesiącu; zwolniony płaci go z VAT-8.'],
+ iu:['Usługa od firmy zagranicznej (import usług)',100,100,'Np. reklama lub oprogramowanie z zagranicy. Spółka sama nalicza VAT od kwoty netto w złotych.'],
+ nkup:['Wydatek poza kosztami podatkowymi',0,0,'']};
+$('c-kind').innerHTML=Object.entries(KINDS).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
+const blank=()=>({sales:[],costs:[],people:[],pay:{},paid:{},years:{},start:{}});
+let S=blank(),real=S,demo=false,db=null,ready=false,cur=today().slice(0,7),view='podatki',ed=null,hist={},undo=null,dl=null,R={};
+const VIEWS=['podatki','sprzedaz','koszty','wynagrodzenia','ustawienia'];
+
+/* ---- zapis ---- */
+const COL={sales:1,costs:1,people:1,pay:1,paid:1,years:1,start:1};
+const map=k=>k==='pay'||k==='paid'||k==='years';
+function local(col,id,data){if(col==='start')S.start=data||{};else if(map(col)){if(data)S[col][id]=data;else delete S[col][id]}else{const l=S[col].filter(x=>x.id!==id);if(data)l.push({...data,id});S[col]=l}}
+async function put(col,id,data){
+  if(!demo&&!db)throw new Error('Brak połączenia z bazą. Zaloguj się i odśwież stronę.');
+  if(!demo){const r=db.doc(col+'/'+id);data?await r.set(data):await r.delete()}
+  local(col,id,data);render()}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+function fail(e){toast('Nie zapisano: '+(e?.message||'błąd zapisu'))}
+let tt;function toast(t,u){undo=u||null;$('tT').textContent=t;$('tU').hidden=!u;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,8000)}
+$('tU').onclick=()=>{const u=undo;$('toast').hidden=true;u&&u().catch(fail)};
+function del(col,id,txt){const x={...S[col].find(x=>x.id===id)};delete x.id;put(col,id,null).then(()=>toast('Usunięto: '+txt,()=>put(col,id,x))).catch(fail)}
+
+/* ---- widoki ---- */
+const sum=(l,f)=>l.reduce((t,x)=>t+f(x),0);
+function rowsPay(r){const D=(d)=>due(r.m,d),q=r.c;return[
+  {k:'zus',t:'ZUS',s:'składka zdrowotna',d:D(15),v:r.hp},{k:'pit',t:'PIT-4',s:'zaliczki od wynagrodzeń',d:D(20),v:r.pit},
+  {k:'cit',t:'CIT',s:r.citOpen?'narasta '+zf(r.diff)+', płatne po kwartale':!r.cit&&r.diff?'zaliczka '+zf(r.diff)+' do 1000 zł, można jej nie wpłacać':q.citq==='K'?'zaliczka za kwartał':'zaliczka',d:D(20),v:r.cit},
+  q.vat==='Z'?{k:'vat8',t:'VAT-8',s:'zakupy z zagranicy',d:D(25),v:r.vat8}
+   :{k:'vat',t:q.vat==='K'?'VAT-7K':'VAT-7',s:r.vatOpen?(r.res>=0?'narasta '+zf(r.res)+', płatne po kwartale':'narasta nadwyżka '+zf(-r.res)):r.res<0?'nadwyżka '+zf(-r.res)+' przechodzi dalej':'z pliku '+(q.vat==='K'?'JPK_V7K':'JPK_V7M'),d:D(25),v:r.vat}]}
+function dl_(rows){return'<dl>'+rows.map(([a,b,c])=>`<div${c?' class="sum"':''}><dt>${a}</dt><dd>${b}</dd></div>`).join('')+'</dl>'}
+function render(){
+  if(!$('month'))return;$('month').value=cur;
+  VIEWS.forEach(v=>$('v-'+v).hidden=v!==view);document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  const y=cur.slice(0,4),st=S.start.start||'2027-01';R=engine(S,y+'-12');
+  $('demoOff').hidden=!demo;$('note').hidden=!demo&&ready&&!!db;
+  if(demo)$('noteT').textContent='Oglądasz przykład na wymyślonych liczbach. Nic się nie zapisuje.';
+  const r=R[cur];
+  drawTax(r,y,st);drawSales();drawCosts(r);drawPeople(r);if(view==='ustawienia')fillSet();
+  $('whoS').innerHTML=[...new Set(S.sales.map(x=>x.who))].slice(0,200).map(w=>`<option value="${esc(w)}">`).join('');
+  $('whoC').innerHTML=[...new Set(S.costs.map(x=>x.who))].slice(0,200).map(w=>`<option value="${esc(w)}">`).join('')}
+function drawTax(r,y,st){
+  const none=!S.sales.length&&!S.costs.length&&!S.people.length;$('empty').hidden=!none||!ready;
+  $('hT').textContent='Do zapłaty za '+mName(cur);
+  if(!r){$('hS').textContent='—';$('hN').textContent='Aplikacja liczy od: '+mName(st)+'. Zmienisz to w ustawieniach.';$('pay').innerHTML=$('calc').innerHTML=$('warn').innerHTML='';$('year').innerHTML='';$('yT').textContent='';return}
+  const P=rowsPay(r),left=P.filter(p=>p.v&&!S.paid[cur+'_'+p.k]);
+  $('hS').textContent=zf(r.total);
+  $('hN').textContent=!r.total?'W tym miesiącu nic nie wychodzi do wpłaty.':!left.length?'Wszystko oznaczone jako zapłacone.':'Zostało '+zf(sum(left,p=>p.v))+', najbliższy termin '+dPl(left[0].d)+'.';
+  $('pay').innerHTML=P.map(p=>{const dn=!!S.paid[cur+'_'+p.k];return`<li class="${dn?'done':p.v&&p.d<today()?'late':''}">${p.v?`<input type="checkbox" id="pd-${p.k}" data-paid="${p.k}" ${dn?'checked':''} aria-label="${p.t} zapłacone">`:'<i></i>'}<time datetime="${p.d}">${p.v?dPl(p.d):''}</time><span>${p.t}<small>${p.s}</small></span><b>${zf(p.v)}</b></li>`}).join('');
+  // wyliczenia
+  const c=r.c,B=[];
+  if(c.vat==='Z')B.push(['VAT-8',dl_([['VAT od zakupów z UE i importu usług',zf(r.rc)],['Do zapłaty',zf(r.vat8),1]]),'Spółka zwolniona nie nalicza VAT od sprzedaży i nie odlicza go od zakupów.']);
+  else B.push([c.vat==='K'?'VAT-7K (JPK_V7K)':'VAT-7 (JPK_V7M)',dl_([['VAT od sprzedaży w miesiącu',zf(r.sale)],['VAT od zakupów z zagranicy',zf(r.rc)],['VAT do odliczenia',neg(r.inp)],
+    ...(c.vat==='K'?[['Kwartał narastająco: należny',zf(r.qOut)],['Kwartał narastająco: do odliczenia',neg(r.qInp)]]:[]),['Nadwyżka z poprzedniego okresu',neg(r.carryIn)],[r.vatOpen?'Saldo w trakcie kwartału':r.res<0?'Nadwyżka na następny okres':'Do zapłaty',zf(r.vatOpen?r.res:Math.abs(r.res)),1]]),
+    'VAT-8: 0 zł. Czynny podatnik wykazuje zakupy z UE i import usług w JPK_V7.']);
+  B.push([`CIT ${c.cit}%`,dl_([['Przychody od początku roku',zf(r.rev)],['Koszty z wynagrodzeniami',neg(r.cost)],...(r.loss?[['Strata z lat ubiegłych',neg(r.loss)]]:[]),[r.inc<0?'Strata':'Podstawa',zf(r.inc<0?r.inc:r.base)],['Podatek od początku roku',zf(r.tax)],['Wcześniejsze zaliczki',neg(r.advIn)],['Zaliczka do zapłaty',zf(r.cit),1]]),
+    r.tax<r.advIn?'Wcześniejsze zaliczki przewyższają podatek o '+zf(r.advIn-r.tax)+'. Rozliczysz to w kolejnych miesiącach albo w CIT-8.':cur.endsWith('12')?'Tej zaliczki nie wpłacasz, jeśli do '+dPl(due(cur,20))+' złożysz CIT-8 i zapłacisz podatek roczny.':'']);
+  B.push(['PIT-4 i ZUS',dl_([...r.pay.map(x=>[esc(x.p.name),zf(x.gross)+' brutto']),['Składka zdrowotna',zf(r.hp),1],['Zaliczki PIT-4',zf(r.pit),1]]),'Składka i zaliczka są potrącane z wynagrodzenia brutto, więc nie zwiększają kosztu spółki.']);
+  $('calc').innerHTML=B.map(b=>`<div class="calc"><h2>${b[0]}</h2>${b[1]}${b[2]?`<p class="mut">${b[2]}</p>`:''}</div>`).join('');
+  // uwagi
+  const W=[],sm=S.sales.filter(x=>x.vm===cur),cm=S.costs.filter(x=>x.vm===cur);
+  const ue=sm.some(x=>x.rate==='wdt'||x.rate==='npue')||cm.some(x=>x.kind==='wnt');
+  if(ue)W.push(['VAT-UE','W tym miesiącu są transakcje unijne. Do '+dPl(due(cur,25))+' złóż też informację VAT-UE.']);
+  if(r.pay.some(x=>x.p.role==='prokurent'&&x.p.mode!=='inne'&&x.gross>0))W.push(['Prokurent','Organy podatkowe często zaliczają wynagrodzenie prokurenta z powołania do „innych źródeł”. Wtedy spółka nie pobiera zaliczki PIT ani składki zdrowotnej, tylko wystawia PIT-11. Sprawdź to z księgową; sposób zmienisz przy tej osobie.']);
+  if(r.pay.some(x=>x.p.mode!=='inne'&&x.gross>0&&x.gross<110000&&!(S.pay[x.p.id+'_'+cur]?.hp!=null)))W.push(['Niskie wynagrodzenie','Przy małych kwotach składkę zdrowotną czasem obniża się do hipotetycznej zaliczki PIT. Sprawdź kwotę i w razie potrzeby wpisz ją ręcznie w wypłacie.']);
+  if(+c.cit===9&&c.lim&&r.rev>c.lim*.85)W.push(['Limit CIT 9%',r.rev>c.lim?'Przychody przekroczyły '+zf(c.lim)+'. Stawka 9% już nie przysługuje: zmień ją w ustawieniach.':'Przychody to '+Math.round(r.rev/c.lim*100)+'% limitu '+zf(c.lim)+'.']);
+  if(+c.cit===9&&!c.lim&&!none)W.push(['Limit CIT 9%','Nie ustawiono limitu przychodów na '+y+'. To 2 mln euro po kursie NBP z pierwszego dnia roboczego roku; wpisz go w ustawieniach.']);
+  if(c.vat!=='Z'&&sm.some(x=>x.rate==='zw')&&r.inp)W.push(['Sprzedaż zwolniona','Przy sprzedaży zwolnionej odliczenie VAT może wymagać proporcji, której aplikacja nie liczy.']);
+  const old=[...S.sales,...S.costs].filter(x=>x.vm<st||x.cm<st).length;if(old)W.push(['Poza okresem',old+' dok. ma miesiąc sprzed '+mName(st)+' i nie wchodzi do wyliczeń.']);
+  $('warn').innerHTML=W.map(w=>`<li><b>${w[0]}.</b> ${w[1]}</li>`).join('');
+  // rok
+  const ms=Object.values(R).filter(x=>x.m.startsWith(y)),mx=Math.max(1,...ms.map(x=>x.total));
+  $('yT').textContent=`Rok ${y}: razem ${zf(sum(ms,x=>x.total))}`;
+  $('year').innerHTML=ms.map(x=>`<button data-m="${x.m}" aria-pressed="${x.m===cur}"><span>${MN[+x.m.slice(5)-1].slice(0,3)}</span><span class="bar">${[['k1',x.vat+x.vat8],['k2',x.cit],['k3',x.pit],['k4',x.hp]].map(([k,v])=>v?`<i class="${k}" style="width:${v/mx*100}%"></i>`:'').join('')}</span><span class="n">${zf(x.total)}</span></button>`).join('')}
+const lab=(l,v,c)=>`<td data-l="${l}"${c?' class="n"':''}>${v}</td>`;
+const acts=(c,id)=>`<td class="n"><button class="link" data-ed="${c}" data-id="${esc(id)}">Zmień</button><button class="link" data-del="${c}" data-id="${esc(id)}">Usuń</button></td>`;
+const pick=(l,q)=>{q=q.trim().toLowerCase();return l.filter(x=>q?[x.no,x.who,x.date,inp(x.net)].join(' ').toLowerCase().includes(q):x.vm===cur||x.cm===cur).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0)};
+const shift=x=>x.vm!==x.date.slice(0,7)||x.cm!==x.date.slice(0,7)?`<div class="mut">VAT ${esc(x.vm)}, CIT ${esc(x.cm)}</div>`:'';
+function drawSales(){const q=$('sq').value,l=pick(S.sales,q),rn={wdt:'0% WDT',npue:'np. UE',np:'np.',zw:'zw.'};$('sT').textContent=q?'Sprzedaż: wyniki':'Sprzedaż, '+mName(cur);
+  $('sB').innerHTML=l.slice(0,500).map(x=>'<tr>'+lab('Data',dPl(esc(x.date))+shift(x))+lab('Numer',esc(x.no))+lab('Kontrahent',esc(x.who))+lab('Stawka',rn[x.rate]||esc(x.rate)+'%')+lab('Netto',z2(x.net),1)+lab('VAT zł',z2(x.vat),1)+lab('Brutto',z2(x.net+x.vat),1)+acts('sales',x.id)+'</tr>').join('');
+  $('sF').innerHTML=l.length?`Razem netto <b>${zf(sum(l,x=>x.net))}</b>, VAT <b>${zf(sum(l,x=>x.vat))}</b>`:q?'Nic nie pasuje do wyszukiwania.':'Brak faktur w tym miesiącu.'}
+function drawCosts(){const q=$('cq').value,l=pick(S.costs,q),ex=x=>yearCfg(S,+x.vm.slice(0,4)).vat==='Z';$('cT').textContent=q?'Koszty: wyniki':'Koszty, '+mName(cur);
+  $('cB').innerHTML=l.slice(0,500).map(x=>{const k=costOf(x,ex(x));return'<tr>'+lab('Data',dPl(esc(x.date))+shift(x))+lab('Numer',esc(x.no))+lab('Dostawca',esc(x.who))+lab('Rodzaj',KINDS[x.kind]?.[0]||'')+lab('Netto',z2(x.net),1)+lab('VAT do odl.',z2(k.inp),1)+lab('Koszt CIT',z2(k.cit),1)+acts('costs',x.id)+'</tr>'}).join('');
+  $('cF').innerHTML=l.length?`Razem netto <b>${zf(sum(l,x=>x.net))}</b>, koszt CIT <b>${zf(sum(l,x=>costOf(x,ex(x)).cit))}</b>. Wynagrodzenia doliczane są osobno.`:q?'Nic nie pasuje do wyszukiwania.':'Brak kosztów w tym miesiącu.'}
+function drawPeople(r){$('pT').textContent='Wynagrodzenia, '+mName(cur);const act=r?r.pay:[],off=S.people.filter(p=>!act.some(a=>a.p.id===p.id));
+  $('pB').innerHTML=act.map(x=>'<tr>'+lab('Osoba',`${esc(x.p.name)}<div class="mut">${x.p.role==='prokurent'?'Prokurent':'Prezes zarządu'}${x.over?', kwota tylko na ten miesiąc':''}</div>`)+lab('Brutto',z2(x.gross),1)+lab('Zdrowotna',z2(x.hp),1)+lab('PIT-4',z2(x.pit),1)+lab('Na rękę',z2(x.net),1)+`<td class="n"><button class="link" data-w="${esc(x.p.id)}">Ten miesiąc</button><button class="link" data-ed="people" data-id="${esc(x.p.id)}">Zmień</button><button class="link" data-del="people" data-id="${esc(x.p.id)}">Usuń</button></td></tr>`).join('')
+   +off.map(p=>`<tr>${lab('Osoba',esc(p.name)+'<div class="mut">bez wypłat w tym miesiącu</div>')}<td></td><td></td><td></td><td></td>${acts('people',p.id)}</tr>`).join('');
+  $('pF').innerHTML=act.length?`Koszt spółki <b>${zf(r.gross)}</b>, na rękę <b>${zf(sum(act,x=>x.net))}</b>`:'Dodaj prezesa i prokurenta, aby policzyć składkę zdrowotną i PIT-4.'}
+let setKey='';function fillSet(force){const y=+cur.slice(0,4),k=y+JSON.stringify([S.years,S.start]);if(!force&&k===setKey)return;setKey=k;const c=yearCfg(S,y),o=S.start;$('gY').textContent=y;
+  $('g-vat').value=c.vat;$('g-citq').value=c.citq;$('g-cit').value=c.cit;$('g-lim').value=c.lim?inp(c.lim):'';$('g-loss').value=inp(c.loss);$('g-hp').value=String(c.hp).replace('.',',');$('g-pit').value=String(c.pit).replace('.',',');$('g-kup').value=inp(c.kup);$('g-red').value=inp(c.red);
+  $('g-start').value=o.start||'2027-01';for(const f of['orev','ocost','oadv','ovat'])$('g-'+f).value=inp(o[f]||0)}
+$('fSet').onsubmit=async e=>{e.preventDefault();const g=f=>gr($('g-'+f).value)??0,n=f=>num($('g-'+f).value)??NaN;
+  const yv={vat:$('g-vat').value,citq:$('g-citq').value,cit:+$('g-cit').value,lim:g('lim'),loss:g('loss'),hp:n('hp'),pit:n('pit'),kup:g('kup'),red:g('red')},o={start:$('g-start').value,orev:g('orev'),ocost:g('ocost'),oadv:g('oadv'),ovat:g('ovat')};
+  if([...Object.values(yv),...Object.values(o)].some(v=>Number.isNaN(v))||!/^\d{4}-\d\d$/.test(o.start)){$('gM').textContent='Sprawdź liczby i pierwszy miesiąc.';return}
+  try{$('gM').textContent='Zapisuję…';await put('years',cur.slice(0,4),yv);await put('start','main',o);$('gM').textContent='Zapisano.'}catch(x){$('gM').textContent='';fail(x)}};
+
+/* ---- formularze ---- */
+const D={sales:'dS',costs:'dC',people:'dP',w:'dW'},ids=d=>[...$(d).querySelectorAll('input,select')];
+let auto=true;
+const defDate=()=>today().startsWith(cur)?today():cur+'-'+String(new Date(+cur.slice(0,4),+cur.slice(5),0).getDate()).padStart(2,'0');
+function open(col,id){ed={col,id};const x=id&&(S[col]||[]).find(x=>x.id===id);const set=(p,o)=>{for(const k in o)$(p+k).value=o[k]};
+  if(col==='sales'){$('fS-h').textContent=x?'Zmień fakturę sprzedaży':'Nowa faktura sprzedaży';const d=x||{date:defDate(),no:'',who:'',rate:yearCfg(S,+cur.slice(0,4)).vat==='Z'?'zw':'23'};set('s-',{date:d.date,no:d.no,who:d.who,net:inp(x?.net),rate:d.rate,vat:inp(x?.vat),vm:x?.vm||d.date.slice(0,7),cm:x?.cm||d.date.slice(0,7)});auto=!x;$('fS-e').textContent=''}
+  if(col==='costs'){$('fC-h').textContent=x?'Zmień koszt':'Nowy koszt';const d=x||{date:defDate(),no:'',who:'',rate:'23',kind:'zwykly',ded:100,kup:100};set('c-',{date:d.date,no:d.no,who:d.who,net:inp(x?.net),rate:d.rate,vat:inp(x?.vat),kind:d.kind,ded:d.ded,kup:d.kup,vm:x?.vm||d.date.slice(0,7),cm:x?.cm||d.date.slice(0,7)});auto=!x;$('c-hint').textContent=KINDS[d.kind]?.[3]||'';$('fC-e').textContent=''}
+  if(col==='people'){$('fP-h').textContent=x?'Zmień osobę':'Nowa osoba';const d=x||{name:'',role:S.people.some(p=>p.role==='prezes')?'prokurent':'prezes',pit2:0,mode:'std',from:S.start.start||cur,to:''};set('p-',{name:d.name,role:d.role,gross:inp(x?.gross),pit2:d.pit2,mode:d.mode,from:d.from,to:d.to||''});$('p-r32').checked=!!d.r32;$('fP-e').textContent=''}
+  if(col==='w'){const p=S.people.find(p=>p.id===id),w=S.pay[id+'_'+cur];ed.m=cur;$('fW-h').textContent=p.name+', '+mName(cur);$('w-gross').value=inp(w?w.gross:p.gross);$('w-hp').value=inp(w?.hp);$('w-reset').hidden=!w;$('fW-e').textContent=''}
+  $(D[col]).showModal()}
+function shut(){if(ed)$(D[ed.col]).close();ed=null}
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=shut);Object.values(D).forEach(d=>$(d).addEventListener('close',()=>{ed=null}));
+const vatCalc=p=>{if(!auto)return;const n=gr($(p+'net').value),r=+$(p+'rate').value;$(p+'vat').value=n==null||isNaN(n)?'':inp(Math.round(n*(r||0)/100))};
+for(const p of['s-','c-']){$(p+'net').oninput=()=>vatCalc(p);$(p+'rate').onchange=()=>{auto=true;vatCalc(p)};$(p+'vat').oninput=()=>auto=false;
+  $(p+'date').onchange=()=>{const m=$(p+'date').value.slice(0,7);if(m)$(p+'vm').value=$(p+'cm').value=m}}
+$('c-kind').onchange=()=>{const k=KINDS[$('c-kind').value];$('c-ded').value=k[1];$('c-kup').value=k[2];$('c-hint').textContent=k[3];$('c-rate').value=k[4]?'0':$('c-rate').value==='0'?'23':$('c-rate').value;auto=true;vatCalc('c-')};
+const isM=m=>/^\d{4}-\d\d$/.test(m);
+async function save(form,col,build){const er=$(form+'-e'),b=$(form).querySelector('.pri');er.textContent='';const x=build();if(typeof x==='string'){er.textContent=x;return}
+  b.disabled=true;try{const id=ed.id||uid();await put(col,id,x);if(col!=='people'&&x.vm!==cur&&x.cm!==cur)cur=x.vm;shut();render()}catch(e){er.textContent='Nie zapisano: '+(e?.message||'błąd zapisu')}finally{b.disabled=false}}
+const doc=p=>{const v=k=>$(p+k).value.trim(),net=gr(v('net')),vat=gr(v('vat'))??0;if(!v('date'))return'Podaj datę.';if(net==null||isNaN(net))return'Podaj kwotę netto, np. 1250,50.';if(isNaN(vat))return'Popraw kwotę VAT.';if(!isM(v('vm'))||!isM(v('cm')))return'Podaj miesiąc VAT i CIT (RRRR-MM).';return{date:v('date'),no:v('no'),who:v('who'),net,vat,rate:v('rate'),vm:v('vm'),cm:v('cm')}};
+$('fS').onsubmit=e=>{e.preventDefault();save('fS','sales',()=>doc('s-'))};
+$('fC').onsubmit=e=>{e.preventDefault();save('fC','costs',()=>{const x=doc('c-');if(typeof x==='string')return x;const a=num($('c-ded').value),b=num($('c-kup').value);if(!(a>=0&&a<=100&&b>=0&&b<=100)||a==null||b==null)return'Procenty muszą być od 0 do 100.';return{...x,kind:$('c-kind').value,ded:a,kup:b}})};
+$('fP').onsubmit=e=>{e.preventDefault();save('fP','people',()=>{const g=gr($('p-gross').value),f=$('p-from').value,t=$('p-to').value;if(!$('p-name').value.trim())return'Podaj imię i nazwisko.';if(g==null||!(g>=0))return'Podaj kwotę brutto.';if(!isM(f)||(t&&!isM(t)))return'Podaj miesiąc rozpoczęcia wypłat.';if(t&&t<f)return'Koniec wypłat jest przed początkiem.';return{name:$('p-name').value.trim(),role:$('p-role').value,gross:g,pit2:+$('p-pit2').value,mode:$('p-mode').value,from:f,to:t,r32:$('p-r32').checked}})};
+$('fW').onsubmit=async e=>{e.preventDefault();const g=gr($('w-gross').value),h=gr($('w-hp').value);if(g==null||!(g>=0)||(h!=null&&!(h>=0))){$('fW-e').textContent='Popraw kwoty.';return}try{await put('pay',ed.id+'_'+ed.m,h==null?{gross:g}:{gross:g,hp:h});shut()}catch(x){$('fW-e').textContent='Nie zapisano: '+x.message}};
+$('w-reset').onclick=async()=>{try{await put('pay',ed.id+'_'+ed.m,null);shut()}catch(x){$('fW-e').textContent=x.message}};
+
+/* ---- zdarzenia ---- */
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset;
+  if(t.ed)open(t.ed,t.id);else if(t.w)open('w',t.w);else if(t.m){cur=t.m;render();scrollTo({top:0})}
+  else if(t.del){const x=S[t.del].find(x=>x.id===t.id);x&&del(t.del,t.id,x.name||x.no||x.who||'pozycja')}});
+$('pay').onchange=e=>{const k=e.target.dataset.paid;if(k)put('paid',cur+'_'+k,e.target.checked?{on:today()}:null).catch(x=>{fail(x);render()})};
+const go=d=>{cur=im(mi(cur)+d);render()};$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);$('month').onchange=e=>{if(isM(e.target.value)){cur=e.target.value;render()}};
+$('sq').oninput=drawSales;$('cq').oninput=drawCosts;$('sAdd').onclick=$('e1').onclick=()=>open('sales');$('cAdd').onclick=()=>open('costs');$('pAdd').onclick=()=>open('people');
+const route=()=>{const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'podatki';render()};addEventListener('hashchange',route);
+$('copy').onclick=()=>{const r=R[cur];if(!r)return;const t=['Podatki za '+mName(cur),...rowsPay(r).filter(p=>p.v).map(p=>`${p.t}: ${zf(p.v)}, termin ${dPl(p.d)}`),'Razem: '+zf(r.total)].join('\n');navigator.clipboard.writeText(t).then(()=>toast('Skopiowano zestawienie.'),()=>toast('Przeglądarka nie pozwoliła skopiować.'))};
+const csv=(h,l)=>'\ufeff'+[h,...l].map(r=>r.map(v=>{v=String(v??'');if(/^[=+@\t]|^-(?![\d,]+$)/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'}).join(';')).join('\r\n'),c2=g=>(g/100).toFixed(2).replace('.',',');
+async function out(name,data){if(!dl){toast('Pobieranie nie działa w tym widoku.');return}try{await dl.save({filename:name,data})}catch(e){toast('Plik nie został zapisany.')}}
+$('xS').onclick=()=>out('sprzedaz.csv',csv(['Data','Numer','Kontrahent','Stawka','Netto','VAT','Brutto','Miesiąc VAT','Miesiąc CIT'],[...S.sales].sort((a,b)=>a.date<b.date?-1:1).map(x=>[x.date,x.no,x.who,x.rate,c2(x.net),c2(x.vat),c2(x.net+x.vat),x.vm,x.cm])));
+$('xC').onclick=()=>out('koszty.csv',csv(['Data','Numer','Dostawca','Rodzaj','Netto','VAT','VAT do odliczenia','Koszt CIT','Miesiąc VAT','Miesiąc CIT'],[...S.costs].sort((a,b)=>a.date<b.date?-1:1).map(x=>{const k=costOf(x,yearCfg(S,+x.vm.slice(0,4)).vat==='Z');return[x.date,x.no,x.who,KINDS[x.kind]?.[0],c2(x.net),c2(x.vat),c2(k.inp),c2(k.cit),x.vm,x.cm]})));
+$('xB').onclick=()=>out('podatki-spolki-kopia.json',JSON.stringify(S,null,1));
+
+/* ---- przykład (tylko w pamięci) ---- */
+function sample(){const s=blank(),y=cur.slice(0,4),n=+cur.slice(5);const N=[42000,38500,51000,47000,36000,55500,29000,33000,58000,49500,52000,61000];
+  s.start={start:y+'-01'};s.years={[y]:{...DEF,lim:LIMITS[y]||0}};
+  for(let i=1;i<=n;i++){const m=y+'-'+String(i).padStart(2,'0'),a=N[i-1]*100;
+    s.sales.push({id:'a'+i,date:m+'-12',no:`FV ${i*2-1}/${y}`,who:'Przykładowy klient A',rate:'23',net:Math.round(a*.7),vat:Math.round(a*.7*.23),vm:m,cm:m},{id:'b'+i,date:m+'-26',no:`FV ${i*2}/${y}`,who:'Przykładowy klient B',rate:'23',net:Math.round(a*.3),vat:Math.round(a*.3*.23),vm:m,cm:m});
+    s.costs.push({id:'c'+i,date:m+'-05',no:'Najem '+i,who:'Przykładowy wynajmujący',kind:'zwykly',rate:'23',net:420000,vat:96600,ded:100,kup:100,vm:m,cm:m},{id:'d'+i,date:m+'-18',no:'Leasing '+i,who:'Przykładowy leasing',kind:'auto',rate:'23',net:180000,vat:41400,ded:50,kup:75,vm:m,cm:m},{id:'e'+i,date:m+'-20',no:'INV-'+i,who:'Przykładowe oprogramowanie (UE)',kind:'iu',rate:'23',net:95000,vat:21850,ded:100,kup:100,vm:m,cm:m})}
+  s.people=[{id:'p1',name:'Prezes (przykład)',role:'prezes',gross:1000000,pit2:1,mode:'std',from:y+'-01',to:''},{id:'p2',name:'Prokurent (przykład)',role:'prokurent',gross:500000,pit2:0,mode:'std',from:y+'-01',to:''}];return s}
+$('demoOn').onclick=()=>{real=S;demo=true;S=sample();render()};
+$('demoOff').onclick=()=>{demo=false;S=real;status();render()};
+function status(){if(!demo&&!db)$('noteT').textContent=ready?'Brak dostępu do wspólnej bazy, więc nic się nie zapisze. Sprawdź, czy Twój adres e-mail ma dostęp i czy baza nie jest uśpiona w panelu Supabase, potem zaloguj się ponownie.':'Wczytuję dane…'}
+
+/* ---- baza i start ---- */
+async function connect(){
+  const use=n=>self.app?.use?self.app.use(n).catch(()=>null):Promise.resolve(null);
+  use('downloads').then(d=>dl=d);
+  const slow=setTimeout(()=>{if(!ready){$('noteT').textContent='Dane wczytują się dłużej niż zwykle…'}},10000);
+  const d=await use('db');if(!d){clearTimeout(slow);ready=true;status();render();return}
+  const got=new Set(),T=()=>demo?real:S,bad=()=>{clearTimeout(slow);db=null;ready=true;status();render()};
+  for(const col of Object.keys(COL))d.collection(col).onSnapshot(q=>{
+    const t=T();if(col==='start')t.start=q.docs[0]?{...q.docs[0].data()}:{};
+    else if(map(col))t[col]=Object.fromEntries(q.docs.map(x=>[x.id,{...x.data()}]));else t[col]=q.docs.map(x=>({...x.data(),id:x.id}));
+    got.add(col);if(got.size===Object.keys(COL).length){if(!ready){clearTimeout(slow);db=d;ready=true;const s0=T().start.start||'2027-01';if(s0&&cur<s0&&!demo)cur=s0}render()}},bad)}
+function start(h){if(h?.cur)cur=h.cur;route();connect();
+  if(h?.ed&&h.v){ed=h.ed;auto=false;for(const[i,v]of h.v){const x=$(i);if(x)x.type==='checkbox'?x.checked=v:x.value=v}$(D[ed.col]).showModal()}
+  if(h?.g&&view==='ustawienia'){const l=h.g;setTimeout(()=>l.forEach(([i,v])=>$(i)&&($(i).value=v)),1500)}}
+const hot=self.app?.hot;hot?.snapshot?.(()=>({cur,ed,v:ed&&ids(D[ed.col]).map(x=>[x.id,x.type==='checkbox'?x.checked:x.value]),g:view==='ustawienia'?[...$('fSet').querySelectorAll('input,select')].map(x=>[x.id,x.value]):null}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
